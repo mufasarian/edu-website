@@ -22,5 +22,22 @@ jobs:
         run: node --check web/app.js
       - name: Check HTML
         run: npx --yes htmlhint@1.9.2 "**/*.html"
-# This application requires a running Python server and persistent SQLite storage.
-# GitHub Pages cannot execute its API, so this workflow validates without deploying.
+
+  publish-free-site:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package only the free static site
+        run: |
+          mkdir -p .pages-dist
+          cp index.html .pages-dist/index.html
+          touch .pages-dist/.nojekyll
+      - name: Publish free GitHub Pages site
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./.pages-dist
