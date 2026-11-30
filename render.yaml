@@ -1,0 +1,22 @@
+# Deployment proposal only: creating this file does not create a billed service.
+# Render's Starter service and persistent disk are paid. Review current pricing
+# in Render before approving deployment. Never switch SQLite to ephemeral storage.
+services:
+  - type: web
+    name: informatika-classroom
+    runtime: python
+    repo: https://github.com/mufasarian/edu-website
+    branch: main
+    plan: starter
+    numInstances: 1
+    buildCommand: python3 -m unittest discover -s tests -v
+    startCommand: ./start.sh
+    healthCheckPath: /api/config
+    autoDeploy: false
+    envVars:
+      - key: CLASSROOM_DB
+        value: /var/data/classroom.sqlite3
+    disk:
+      name: classroom-data
+      mountPath: /var/data
+      sizeGB: 1
