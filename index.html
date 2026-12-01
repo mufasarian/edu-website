@@ -53,6 +53,8 @@
       outline: 2px solid #10b981;
       outline-offset: -2px;
     }
+
+.history-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}.history-stat{padding:16px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}.history-stat strong{display:block;font-size:23px;color:#3730a3}.history-stat span{font-size:12px;color:#64748b}.history-work{border:1px solid #cbd5e1;border-radius:14px;margin:18px 0;overflow:hidden}.history-work>summary{padding:18px;background:#f1f5f9;cursor:pointer;font-weight:700}.history-work-body{padding:18px}.history-answer{border:1px solid #e2e8f0;border-left:4px solid #e87979;border-radius:10px;padding:18px;margin:14px 0}.history-answer.correct{border-left-color:#10b981}.history-answer p{margin:8px 0;font-size:13px}.history-answer h4{font-size:15px;font-weight:700;margin:10px 0}.history-visual{overflow:auto;margin:14px 0}.history-visual svg{max-width:400px;width:100%;height:auto}.history-visual table{min-width:280px}.history-table{border-collapse:collapse;width:100%}.history-table th,.history-table td{border:1px solid #cbd5e1;padding:8px;font-size:12px}.history-table th{background:#f1f5f9}.history-empty{padding:25px;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;margin-top:18px}.history-draft{background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:18px;margin:16px 0}.history-draft button{background:#4338ca;color:white;border-radius:8px;padding:8px 16px;margin-top:10px}@media(max-width:640px){.history-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.history-work-body{padding:10px}.history-answer{padding:12px}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -176,7 +178,7 @@
             <div class="grid grid-cols-3 gap-3">
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
                 <div class="text-xs text-slate-500 font-medium">Орындалған бөлім</div>
-                <div id="st-stat-completed" class="text-2xl font-extrabold text-indigo-600 mt-1">0 / 3</div>
+                <div id="st-stat-completed" class="text-2xl font-extrabold text-indigo-600 mt-1">0 / 1</div>
                 <div class="text-[11px] text-slate-400 mt-0.5">тапсырылды</div>
               </div>
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
@@ -200,6 +202,12 @@
             </div>
           </div>
         </div>
+        <section id="work-history" aria-label="Оқушының толық жұмыс тарихы" style="padding:24px;border-top:1px solid #e2e8f0">
+          <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h2 style="font-size:22px;font-weight:800">Менің орындаған жұмыстарым</h2><p id="history-owner" style="color:#64748b;font-size:13px"></p></div><button id="download-my-work" type="button" onclick="exportMyWork()" class="px-4 py-2 rounded-lg bg-indigo-700 text-white">Менің нәтижелерімді жүктеу</button></div>
+          <div id="history-stats" class="history-stats"></div>
+          <div id="history-draft"></div>
+          <div id="history-list"></div>
+        </section>
       </div>
 
       <!-- ==================== БЕЛСЕНДІ ТЕСТ ИНТЕРФЕЙСІ (АРТҚА БАТЫРМАСЫ ЖОҚ) ==================== -->
@@ -291,7 +299,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pt-5">
             <div id="res-time-info" class="text-xs font-medium text-slate-500"></div>
             <button onclick="returnToPortal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-xs transition-all">
-              Жеке кабинетке оралу
+              Жеке кабинетім • барлық жұмыстар
             </button>
           </div>
         </div>
@@ -1122,7 +1130,7 @@ async function importResultsJSON(input) {
       const normName = cleanStr(name).toLowerCase();
       if (!normName) return null;
       return examRecords.find(
-        r => r.studentName.toLowerCase() === normName && r.studentClass === className && r.trackId === trackId
+        r => r.studentName.toLowerCase() === normName && r.studentClass === className && r.trackId === trackId && !r.retakeAllowed
       ) || null;
     }
 
@@ -1175,7 +1183,7 @@ async function importResultsJSON(input) {
               <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
-              <span>Сіз бұл бөлім бойынша тестті тапсырып қойдыңыз! Қайта тапсыруға рұқсат жоқ.</span>
+              <span>Жұмыс аяқталған. Толық жауаптарыңыз төмендегі «Менің орындаған жұмыстарым» бөлімінде сақталған.</span>
             </div>
             <div class="text-xs text-amber-800 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-amber-200/70">
               <span>Нәтижеңіз: <strong>${existingAttempt.score}/${existingAttempt.total} (${existingAttempt.percentage}%)</strong> • Балл: <strong>${existingAttempt.grade10}/10</strong></span>
@@ -1217,7 +1225,7 @@ async function importResultsJSON(input) {
         r => r.studentName.toLowerCase() === nameVal.toLowerCase() && r.studentClass === classVal
       );
 
-      completedEl.textContent = `${myRecords.length} / 1`;
+      completedEl.textContent = `${new Set(myRecords.map(r => r.trackId)).size} / 1`;
 
       if (myRecords.length === 0) {
         avgEl.textContent = '0%';
@@ -1383,7 +1391,7 @@ async function importResultsJSON(input) {
             <label for="formula-answer-input" class="block text-xs font-bold text-slate-700">Excel формуласын енгізіңіз (= белгісінен бастаңыз):</label>
             <div class="flex items-center gap-2 bg-white border-2 border-emerald-500 rounded-xl px-3 py-2 shadow-2xs">
               <span class="text-emerald-700 font-extrabold mono-font text-sm select-none">fx</span>
-              <input type="text" id="formula-answer-input" value="${escapeHtml(curVal)}" oninput="studentResponses[qIndex] = this.value" aria-label="Excel формуласы" placeholder="${q.placeholder || '=...'}" autocomplete="off" spellcheck="false" class="w-full mono-font text-sm sm:text-base font-bold text-slate-900 focus:outline-none" />
+              <input type="text" id="formula-answer-input" value="${escapeHtml(curVal)}" oninput="studentResponses[qIndex] = this.value; saveWorkDraft()" aria-label="Excel формуласы" placeholder="${q.placeholder || '=...'}" autocomplete="off" spellcheck="false" class="w-full mono-font text-sm sm:text-base font-bold text-slate-900 focus:outline-none" />
             </div>
             <p class="text-[11px] text-slate-500">Кеңес: Функция атауларын бас әріппен немесе кіші әріппен жазуға болады (мысалы: <code class="mono-font">=СРЗНАЧ(B2:B6)</code>).</p>
           </div>
@@ -1506,13 +1514,13 @@ async function importResultsJSON(input) {
         const correctParts = [];
 
         q.tableRows.forEach(row => {
-          row.forEach(cell => {
+          row.forEach((cell, colIndex) => {
             if (typeof cell === 'object' && cell.inputId) {
               const uVal = userObj[cell.inputId] || '—';
               const cVal = cell.answer;
               if (uVal !== cVal) allMatch = false;
-              userParts.push(`${row[0]}: ${uVal}`);
-              correctParts.push(`${row[0]}: ${cVal}`);
+              userParts.push(`${row[0]} — ${q.tableHeaders[colIndex]}: ${uVal}`);
+              correctParts.push(`${row[0]} — ${q.tableHeaders[colIndex]}: ${cVal}`);
             }
           });
         });
@@ -1540,6 +1548,7 @@ async function importResultsJSON(input) {
         return {
           qNum: idx + 1,
           questionId: q.id,
+          response: studentResponses[idx],
           objective: q.objective,
           prompt: q.prompt,
           userText: ev.userText,
@@ -1810,10 +1819,10 @@ async function importResultsJSON(input) {
 
       openConfirmDialog(
         'Қайта тапсыруға рұқсат беру',
-        `${rec.studentName} (${rec.studentClass}) оқушысының «${rec.trackTitle}» бөлімі бойынша алдыңғы нәтижесі өшіріліп, тестті қайта тапсыру мүмкіндігі ашылады. Растайсыз ба?`,
+        `${rec.studentName} (${rec.studentClass}) оқушысының «${rec.trackTitle}» бөлімі бойынша алдыңғы нәтижесі тарихта сақталып, тестті қайта тапсыру мүмкіндігі ашылады. Растайсыз ба?`,
         false,
         () => {
-          examRecords = examRecords.filter(r => r.id !== recId);
+          rec.retakeAllowed = true;
           saveRecords();
           closeConfirmDialog();
           renderTeacherTable();
@@ -1971,6 +1980,87 @@ async function importResultsJSON(input) {
         confirmOkHandler(document.getElementById('cd-input').value);
       }
     });
+// Full personal work history. Existing record/profile keys are preserved.
+const LS_WORK_DRAFTS='kz_inf_78_work_drafts_v1';
+function profileRecords(){
+ const name=cleanStr(document.getElementById('student-name-input').value).toLocaleLowerCase();
+ const cls=document.getElementById('student-class-select').value;
+ return name?examRecords.filter(r=>cleanStr(r.studentName).toLocaleLowerCase()===name&&r.studentClass===cls).slice().reverse():[];
+}
+function draftKey(name,cls,track){return JSON.stringify([cleanStr(name).toLocaleLowerCase(),cls,track]);}
+function readDrafts(){try{const v=JSON.parse(localStorage.getItem(LS_WORK_DRAFTS)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
+function currentDraft(){
+ const name=document.getElementById('student-name-input').value,cls=document.getElementById('student-class-select').value;
+ const trackId=cls.startsWith('7')?'grade7':'grade8',draft=readDrafts()[draftKey(name,cls,trackId)],track=TRACKS[trackId];
+ if(!draft||!Array.isArray(draft.order)||!Array.isArray(draft.responses)||draft.order.length!==track.questions.length||draft.responses.length!==draft.order.length||new Set(draft.order).size!==draft.order.length||!draft.order.every(id=>track.questions.some(q=>q.id===id))||!Number.isInteger(draft.position)||draft.position<0||draft.position>=draft.order.length||!Number.isFinite(draft.started))return null;
+ if(findExistingAttempt(name,cls,trackId))return null;
+ return draft;
+}
+function saveWorkDraft(){
+ if(document.getElementById('active-exam-container').classList.contains('hidden')||!currentStudent.name)return;
+ try{
+  const drafts=readDrafts();drafts[draftKey(currentStudent.name,currentStudent.className,activeTrackId)]={order:sessionQuestions.map(q=>q.id),responses:studentResponses,position:qIndex,started:examStartTimestamp,updated:Date.now()};
+  localStorage.setItem(LS_WORK_DRAFTS,JSON.stringify(drafts));
+ }catch{showToast('Ағымдағы жұмысты сақтау мүмкін болмады. Браузер жадын тексеріңіз.','warning');}
+}
+function questionContext(q,item){
+ if(!q)return '';
+ let html=q.visualHtml||'';
+ if(q.tableRows){html+='<table class="history-table"><thead><tr>'+q.tableHeaders.map(h=>`<th>${escapeHtml(h)}</th>`).join('')+'</tr></thead><tbody>'+q.tableRows.map(row=>'<tr>'+row.map(cell=>{
+  if(typeof cell!=='object')return `<td>${escapeHtml(cell)}</td>`;
+  const response=item.response&&typeof item.response==='object'?item.response[cell.inputId]:null;
+  return `<td>${response!=null?escapeHtml(response):'Төмендегі жауапты қараңыз'}<br><small>Дұрысы: ${escapeHtml(cell.answer)}</small></td>`;
+ }).join('')+'</tr>').join('')+'</tbody></table>';}
+ return html?`<div class="history-visual">${html}</div>`:'';
+}
+function renderWorkHistory(){
+ const name=cleanStr(document.getElementById('student-name-input').value),cls=document.getElementById('student-class-select').value,records=profileRecords();
+ document.getElementById('history-owner').textContent=name?`${name} · ${cls} · осы браузердегі жұмыс тарихы`:'Өз аты-жөніңізді және сыныбыңызды таңдаңыз.';
+ document.getElementById('download-my-work').disabled=!records.length;
+ const count=records.reduce((s,r)=>s+r.total,0),correct=records.reduce((s,r)=>s+r.score,0),time=records.reduce((s,r)=>s+r.durationSec,0);
+ document.getElementById('history-stats').innerHTML=[['Орындалған жұмыс',records.length],['Дұрыс жауап',`${correct} / ${count}`],['Орташа нәтиже',`${count?Math.round(correct/count*100):0}%`],['Жұмсалған уақыт',formatDuration(time)]].map(([label,value])=>`<div class="history-stat"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
+ const draft=currentDraft();
+ document.getElementById('history-draft').innerHTML=draft?`<div class="history-draft"><strong>Аяқталмаған жұмыс сақталған</strong><p>Ағымдағы сұрақ: ${draft.position+1} / ${draft.order.length}. Берілген жауаптарыңыз бен сұрақ реті сақталған. 45 минуттық уақыт жұмыс басталған сәттен есептеледі.</p><button type="button" onclick="startExam()">Жұмысты жалғастыру</button></div>`:'';
+ if(draft){const button=document.querySelector('#start-action-area button');if(button)button.querySelector('span').textContent='Сақталған жұмысты жалғастыру';}
+ document.getElementById('history-list').innerHTML=records.length?records.map((r,i)=>{
+  const items=Array.isArray(r.breakdown)?r.breakdown:[],wrong=Math.max(0,r.total-r.score);
+  const body=items.length?items.map(item=>{
+   const q=TRACKS[r.trackId]?.questions.find(q=>q.id===item.questionId);
+   return `<article class="history-answer ${item.isCorrect?'correct':''}"><span style="font-size:12px;font-weight:700">№${escapeHtml(item.qNum)} · ${item.isCorrect?'✓ Дұрыс':'✗ Қате немесе жауап берілмеген'}</span><h4>${q?q.prompt:item.prompt}</h4>${questionContext(q,item)}<p>Сіздің жауабыңыз: <strong>${escapeHtml(item.userText)}</strong></p><p>Дұрыс жауап: <strong>${escapeHtml(item.correctText)}</strong></p><p style="color:#475569"><strong>Түсіндірме:</strong> ${q?q.explanation:item.explanation}</p></article>`;
+  }).join(''):'<p class="history-empty">Бұл ескі жазбада жеке жауаптар сақталмаған. Бұрын сақталмаған жауаптарды қалпына келтіру мүмкін емес.</p>';
+  return `<details class="history-work" ${i===0?'open':''}><summary>${escapeHtml(r.trackTitle)} · ${r.score}/${r.total} · ${r.percentage}%<br><small>${escapeHtml(r.dateStr)} · ${escapeHtml(formatDuration(r.durationSec))} · Қате/бос: ${wrong}</small></summary><div class="history-work-body">${body}</div></details>`;
+ }).join(''):`<div class="history-empty">${name?'Осы оқушының аяқталған жұмысы әзір жоқ. Жұмысты аяқтаған соң барлық сұрақтары мен жауаптары осында толық шығады.':'Жеке жұмыстарыңызды көру үшін жоғарыда аты-жөніңіз бен сыныбыңызды таңдаңыз.'}</div>`;
+}
+function exportMyWork(){
+ const records=profileRecords();if(!records.length)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='menin-zhumystarym.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const originalRefreshPortal=refreshStudentPortal;
+refreshStudentPortal=function(){originalRefreshPortal();renderWorkHistory();};
+const originalStartExam=startExam;
+startExam=function(){
+ const draft=currentDraft();originalStartExam();
+ if(document.getElementById('active-exam-container').classList.contains('hidden'))return;
+ if(draft){sessionQuestions=draft.order.map(id=>TRACKS[activeTrackId].questions.find(q=>q.id===id));studentResponses=draft.responses;qIndex=draft.position;examStartTimestamp=draft.started;secondsRemaining=Math.max(0,TRACKS[activeTrackId].durationMinutes*60-Math.floor((Date.now()-draft.started)/1000));renderCurrentQuestion();startCountdownTimer();if(!secondsRemaining){completeExam();return;}}
+ saveWorkDraft();
+};
+const originalChooseOption=chooseMcqOption;
+chooseMcqOption=function(idx){originalChooseOption(idx);saveWorkDraft();};
+const originalUpdateCell=updateTableCell;
+updateTableCell=function(id,val){originalUpdateCell(id,val);saveWorkDraft();};
+const originalNextStep=handleNextStep;
+handleNextStep=function(){originalNextStep();saveWorkDraft();};
+const originalCompleteExam=completeExam;
+completeExam=function(){
+ originalCompleteExam();
+ try{
+  const rec=examRecords[examRecords.length-1];const saved=JSON.parse(localStorage.getItem(LS_RECORDS)||'[]');
+  if(saved.some(r=>r.id===rec.id)){const drafts=readDrafts();delete drafts[draftKey(currentStudent.name,currentStudent.className,activeTrackId)];localStorage.setItem(LS_WORK_DRAFTS,JSON.stringify(drafts));}
+ }catch{}
+ returnToPortal();document.getElementById('work-history').scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.addEventListener('pagehide',saveWorkDraft);
+
   </script>
 </body>
 </html>
